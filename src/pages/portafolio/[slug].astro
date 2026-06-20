@@ -102,4 +102,10 @@ const d = item.data;
     font-weight: 600;
     margin-bottom: 1rem;
   }
+
+  @media (max-width: 480px) {
+    .project-meta { flex-direction: column; gap: 0.35rem; }
+    .project-content { font-size: 0.95rem; }
+    .project-cta .btn { width: 100%; min-height: 44px; justify-content: center; }
+  }
 </style>

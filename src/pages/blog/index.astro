@@ -117,4 +117,10 @@ const published = posts.filter((p) => !p.data.draft).sort((a, b) => b.data.pubDa
     line-height: 1.7;
     font-size: 0.9rem;
   }
+
+  @media (max-width: 480px) {
+    .blog-grid { grid-template-columns: 1fr; }
+    .blog-card-body { padding: 1rem; }
+    .blog-empty { padding: 2rem 1.25rem; }
+  }
 </style>

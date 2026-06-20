@@ -134,4 +134,10 @@ const sorted = projects.sort((a, b) => b.data.projectDate.valueOf() - a.data.pro
     line-height: 1.7;
     font-size: 0.9rem;
   }
+
+  @media (max-width: 480px) {
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .portfolio-card-body { padding: 1rem; }
+    .portfolio-empty { padding: 2rem 1.25rem; }
+  }
 </style>

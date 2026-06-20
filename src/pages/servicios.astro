@@ -118,4 +118,10 @@ const s = SITE.plans;
     }
     .service-cta .btn { flex: 1; }
   }
+
+  @media (max-width: 480px) {
+    .service-header { flex-direction: column; align-items: flex-start; }
+    .service-cta { flex-direction: column; }
+    .service-cta .btn { width: 100%; min-height: 44px; }
+  }
 </style>

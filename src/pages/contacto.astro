@@ -1,0 +1,103 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+---
+
+<BaseLayout title="Contacto">
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Contacto</h1>
+      <p class="section-subtitle">Háblanos directamente y te respondemos en minutos.</p>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-item">
+            <h3>WhatsApp</h3>
+            <a href={`https://wa.me/${SITE.contact.whatsapp}`} target="_blank">{SITE.contact.phone}</a>
+          </div>
+          <div class="contact-item">
+            <h3>Email</h3>
+            <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
+          </div>
+          <div class="contact-item">
+            <h3>Ubicación</h3>
+            <p>{SITE.contact.address}</p>
+          </div>
+          <div class="contact-item">
+            <h3>Redes</h3>
+            <div class="contact-social">
+              <a href={SITE.social.instagram} target="_blank">Instagram</a>
+              <a href={SITE.social.tiktok} target="_blank">TikTok</a>
+            </div>
+          </div>
+        </div>
+        <div class="contact-cta">
+          <h2>¿Tienes un proyecto en mente?</h2>
+          <p>Cuéntanos qué necesitas y te daremos una cotización sin compromiso en menos de 24 horas.</p>
+          <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" target="_blank" style="font-size:1.1rem;padding:1rem 2rem">
+            Iniciar conversación
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .contact-item h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray);
+    margin-bottom: 0.25rem;
+  }
+  .contact-item a {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .contact-item p {
+    color: var(--dark);
+    font-weight: 500;
+  }
+  .contact-social {
+    display: flex;
+    gap: 1rem;
+  }
+  .contact-cta {
+    background: var(--dark);
+    color: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .contact-cta h2 {
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+  }
+  .contact-cta p {
+    color: #94A3B8;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 768px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

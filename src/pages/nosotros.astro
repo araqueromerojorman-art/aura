@@ -1,0 +1,253 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+---
+
+<BaseLayout title="Nosotros" description="Conoce al equipo detrás de AURA — soluciones tecnológicas para pequeños y medianos negocios.">
+
+  <!-- Hero -->
+  <section class="about-hero">
+    <div class="container">
+      <span class="hero-badge">👋 Conócenos</span>
+      <h1>Tecnología sin complicaciones,<br/><span class="accent">resultados reales</span></h1>
+      <p>En {SITE.brand.name} creemos que la tecnología no debería ser un lujo. Trabajamos con pequeños y medianos negocios para llevarles herramientas digitales que antes solo estaban al alcance de grandes empresas.</p>
+    </div>
+  </section>
+
+  <!-- Estadísticas -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        {SITE.stats.map((stat) => (
+          <div class="stat-card">
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Misión -->
+  <section class="section">
+    <div class="container about-cols">
+      <div class="about-text">
+        <span class="badge badge-primary">Nuestra misión</span>
+        <h2>Hacemos que tu negocio<br/>compita en digital</h2>
+        <p>No prometemos lo que no podemos cumplir. Entregamos proyectos funcionales, en tiempo y a un precio justo. Sin letras pequeñas, sin sorpresas al final.</p>
+        <p>Desde páginas web simples hasta sistemas de gestión completos, construimos lo que tu negocio necesita ahora — sin que tengas que pagar por lo que no usarás.</p>
+        <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" target="_blank">
+          💬 Háblanos por WhatsApp
+        </a>
+      </div>
+      <div class="about-values">
+        {SITE.values.map((v) => (
+          <div class="value-card">
+            <span class="value-icon">{v.icon}</span>
+            <div>
+              <h4>{v.title}</h4>
+              <p>{v.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Equipo -->
+  {SITE.team && SITE.team.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">El equipo</h2>
+        <p class="section-subtitle">Las personas detrás de cada proyecto.</p>
+        <div class="team-grid">
+          {SITE.team.map((member) => (
+            <div class="team-card card">
+              <div class="avatar" style={`background: ${member.avatarColor}`}>
+                {member.avatarInitials}
+              </div>
+              <div class="team-info">
+                <h3>{member.name}</h3>
+                <span class="team-role">{member.role}</span>
+                <p>{member.bio}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- CTA final -->
+  <section class="section">
+    <div class="container text-center">
+      <h2 class="section-title">¿Listo para trabajar juntos?</h2>
+      <p class="section-subtitle">Cuéntanos qué necesitas y en menos de 24 horas tienes una cotización clara.</p>
+      <div class="cta-btns">
+        <a href="/cotizador" class="btn btn-primary">Cotizar mi proyecto</a>
+        <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" target="_blank">💬 WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  /* ── Hero ── */
+  .about-hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 5rem 0 4rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    backdrop-filter: blur(4px);
+  }
+  .about-hero h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+    line-height: 1.15;
+  }
+  .accent { color: #FDE68A; }
+  .about-hero p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Stats ── */
+  .stats-section {
+    background: var(--secondary);
+    padding: 2.5rem 0;
+  }
+  .stats-grid {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    text-align: center;
+    color: white;
+  }
+  .stat-card strong {
+    display: block;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: white;
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+  .stat-card span {
+    font-size: 0.9rem;
+    opacity: 0.65;
+  }
+
+  /* ── About cols ── */
+  .about-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .about-text .badge { margin-bottom: 1rem; }
+  .about-text h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+    line-height: 1.2;
+  }
+  .about-text p {
+    color: var(--gray);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  .about-text .btn { margin-top: 0.5rem; }
+
+  /* ── Values ── */
+  .about-values {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .value-card {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    background: var(--gray-bg);
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius);
+    transition: var(--transition);
+  }
+  .value-card:hover {
+    background: var(--primary-light);
+  }
+  .value-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .value-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    color: var(--secondary);
+  }
+  .value-card p {
+    font-size: 0.85rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* ── Team ── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .team-card {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+  .team-info h3 { font-size: 1.05rem; margin-bottom: 0.15rem; }
+  .team-role {
+    font-size: 0.8rem;
+    color: var(--primary);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .team-info p {
+    font-size: 0.85rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* ── CTA ── */
+  .cta-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .about-hero h1 { font-size: 1.9rem; }
+    .about-cols { grid-template-columns: 1fr; gap: 2.5rem; }
+    .stats-grid { gap: 2rem; }
+  }
+</style>

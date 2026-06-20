@@ -1,0 +1,203 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+---
+
+<BaseLayout title="Portafolio" description="Proyectos digitales entregados: catálogos, sistemas, apps y páginas web para negocios.">
+
+  <!-- Hero -->
+  <section class="port-hero">
+    <div class="container">
+      <span class="hero-badge">💼 Nuestro trabajo</span>
+      <h1>Proyectos que hablan<br/><span class="accent">por sí solos</span></h1>
+      <p>Casos reales de negocios que pasaron de cero presencia digital a tener herramientas que trabajan para ellos.</p>
+    </div>
+  </section>
+
+  <!-- Grid de proyectos -->
+  <section class="section">
+    <div class="container">
+      <div class="portfolio-grid">
+        {SITE.portfolio.map((project) => (
+          <article class="proj-card" style={`--proj-accent: ${project.accent}`}>
+            <div class="proj-visual" style={`background: linear-gradient(135deg, ${project.accent}22, ${project.accent}44)`}>
+              <span class="proj-icon">{project.icon}</span>
+              <div class="proj-glow" style={`background: ${project.accent}`}></div>
+            </div>
+            <div class="proj-body">
+              <span class="proj-badge">{project.typeLabel}</span>
+              <h3>{project.title}</h3>
+              <p>{project.desc}</p>
+            </div>
+            <div class="proj-footer">
+              <a href="/cotizador" class="proj-cta">Quiero algo así →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section-alt">
+    <div class="container text-center">
+      <h2 class="section-title">¿Tienes un proyecto en mente?</h2>
+      <p class="section-subtitle">Cuéntanos tu idea y en menos de 24 horas te damos una cotización sin compromiso.</p>
+      <div class="cta-btns">
+        <a href="/cotizador" class="btn btn-primary">Cotizar mi proyecto</a>
+        <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" target="_blank">💬 WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  /* ── Hero ── */
+  .port-hero {
+    background: linear-gradient(135deg, var(--secondary) 0%, #1e293b 100%);
+    color: white;
+    padding: 5rem 0 4rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.1);
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    backdrop-filter: blur(4px);
+  }
+  .port-hero h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+    line-height: 1.15;
+  }
+  .accent { color: #67E8F9; }
+  .port-hero p {
+    font-size: 1.05rem;
+    opacity: 0.8;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Portfolio grid ── */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.75rem;
+  }
+
+  .proj-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--gray-light);
+  }
+  .proj-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+    border-color: var(--proj-accent);
+  }
+
+  /* Visual placeholder */
+  .proj-visual {
+    position: relative;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .proj-icon {
+    font-size: 3.5rem;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+    transition: transform 0.3s ease;
+  }
+  .proj-card:hover .proj-icon {
+    transform: scale(1.1) translateY(-4px);
+  }
+  .proj-glow {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    opacity: 0.15;
+    filter: blur(24px);
+    transition: var(--transition);
+  }
+  .proj-card:hover .proj-glow {
+    opacity: 0.3;
+    width: 120px;
+    height: 120px;
+  }
+
+  /* Body */
+  .proj-body {
+    padding: 1.25rem 1.5rem;
+    flex: 1;
+  }
+  .proj-badge {
+    display: inline-flex;
+    padding: 0.2rem 0.7rem;
+    background: var(--gray-bg);
+    border: 1px solid var(--gray-light);
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 0.75rem;
+    border-left: 3px solid var(--proj-accent);
+  }
+  .proj-body h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+    color: var(--secondary);
+  }
+  .proj-body p {
+    font-size: 0.88rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* Footer */
+  .proj-footer {
+    padding: 0.75rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--gray-bg);
+  }
+  .proj-cta {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--proj-accent);
+    text-decoration: none;
+    transition: var(--transition-fast);
+  }
+  .proj-cta:hover {
+    opacity: 0.75;
+    letter-spacing: 0.02em;
+  }
+
+  /* CTA */
+  .cta-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .port-hero h1 { font-size: 1.9rem; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+  }
+</style>

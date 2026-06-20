@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+const s = SITE.plans;
+---
+
+<BaseLayout title="Servicios">
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Servicios</h1>
+      <p class="section-subtitle">Todo lo que tu negocio necesita para tener presencia digital profesional.</p>
+
+      <div class="services-list">
+        {s.map((svc) => (
+          <article class="card service-detail" id={svc.id}>
+            <div class="service-header">
+              <div class="service-icon-wrap">{svc.icon}</div>
+              <div>
+                <h2>{svc.title}</h2>
+                <p class="service-desc">{svc.shortDesc}</p>
+                <p class="service-ideal"><strong>Ideal para:</strong> {svc.idealFor}</p>
+              </div>
+            </div>
+            <div class="service-body">
+              <div>
+                <h4>Incluye</h4>
+                <ul class="service-features">
+                  {svc.includes.map((f) => (
+                    <li>✓ {f}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="service-cta">
+                <a href="/cotizador" class="btn btn-primary">Cotizar este servicio</a>
+                <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" target="_blank">
+                  Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .services-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .service-detail {
+    overflow: hidden;
+  }
+  .service-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-light);
+    margin-bottom: 1.25rem;
+  }
+  .service-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.8rem;
+  }
+  .service-header h2 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+  .service-desc { color: var(--gray); font-size: 0.9rem; }
+  .service-ideal { font-size: 0.8rem; color: var(--primary); margin-top: 0.25rem; }
+  .service-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+  .service-body h4 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray);
+    margin-bottom: 0.75rem;
+  }
+  .service-features {
+    list-style: none;
+  }
+  .service-features li {
+    padding: 0.35rem 0;
+    color: var(--secondary);
+    font-size: 0.9rem;
+  }
+  .service-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .service-cta .btn {
+    width: 180px;
+  }
+  @media (max-width: 640px) {
+    .service-body {
+      flex-direction: column;
+    }
+    .service-cta {
+      width: 100%;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .service-cta .btn { flex: 1; }
+  }
+</style>

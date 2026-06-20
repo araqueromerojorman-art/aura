@@ -1,0 +1,696 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+import "../styles/cotizador.css";
+---
+
+<BaseLayout title="Cotizador" description="Cotiza tu proyecto digital en 3 pasos. Sin compromiso, precio claro desde el primer momento.">
+
+  <section class="section cotizador-section">
+    <div class="container cotizador-wrap">
+
+      <!-- Columna izquierda: pasos -->
+      <div class="q-left">
+        <div class="q-header">
+          <h1>Cotiza tu proyecto</h1>
+          <p>Elige lo que necesitas y recibe un estimado claro al final, sin compromiso.</p>
+        </div>
+        <div id="q-app"></div>
+      </div>
+
+      <!-- Columna derecha: preview sticky -->
+      <div class="q-right">
+        <div class="q-prev-wrap" id="q-prev-wrap">
+          <div class="q-prev-label">
+            <div class="q-prev-label-left">
+              <span class="q-prev-dot"></span>
+              <span>Vista previa interactiva</span>
+            </div>
+            <span style="opacity: 0.6; font-size: 0.7rem;">Demo en vivo</span>
+          </div>
+          <div class="q-prev-inner" id="q-prev-inner">
+            <div class="pm-empty">
+              <span class="pm-empty-icon">🎨</span>
+              <strong>Tu preview aquí</strong>
+              <p>Selecciona un plan en el paso 1 para ver cómo podría verse tu proyecto.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</BaseLayout>
+
+<script define:vars={{ plans: SITE.plans, waNum: SITE.contact.whatsapp }} is:inline>
+(function () {
+  var app = document.getElementById("q-app");
+  if (!app) return;
+  var step = 1, plan = null, extraIds = [];
+
+  function fmt(n) {
+    return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+  }
+  function g(s) { return document.querySelector(s); }
+  function gA(s) { return [...document.querySelectorAll(s)]; }
+
+  /* ─── Event delegation ─────────────────────── */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-a]");
+    if (!t) return;
+    var a = t.dataset.a;
+    if (a === "pick-plan") {
+      gA("[data-a='pick-plan']").forEach(function (el) { el.classList.remove("on"); });
+      t.classList.add("on");
+      plan = t.dataset.id;
+      extraIds = [];
+      var btn = g("[data-a='go-2']");
+      if (btn) btn.disabled = false;
+      updatePreview();
+    }
+    if (a === "go-2" && plan) { step = 2; draw(); }
+    if (a === "go-3") { step = 3; draw(); }
+    if (a === "back-1") { step = 1; draw(); }
+    if (a === "back-2") { step = 2; draw(); }
+    if (a === "send") sendQuote();
+  });
+
+  document.addEventListener("change", function (e) {
+    if (!e.target.matches(".q-cb")) return;
+    var id = e.target.value;
+    if (e.target.checked) { if (extraIds.indexOf(id) < 0) extraIds.push(id); }
+    else { extraIds = extraIds.filter(function (x) { return x !== id; }); }
+    var lb = e.target.closest(".q-ex");
+    if (lb) lb.classList.toggle("on", e.target.checked);
+    updatePreview();
+  });
+
+  /* ─── Previews ─────────────────────────────── */
+
+  function previewWeb(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    return (
+      '<div class="browser-mockup">' +
+        '<div class="browser-header">' +
+          '<div class="browser-buttons">' +
+            '<span class="browser-dot red"></span>' +
+            '<span class="browser-dot yellow"></span>' +
+            '<span class="browser-dot green"></span>' +
+          '</div>' +
+          '<div class="browser-address">🌐 <span>mi-negocio-online.com</span></div>' +
+        '</div>' +
+        '<div class="pm pm-web">' +
+          /* Navbar */
+          '<div class="pm-nav">' +
+            '<div class="pm-nav-logo">' +
+              (h("w-logo")
+                ? '<div class="pm-logo-box">M</div><span class="pm-logo-name">Mi<em>Negocio</em></span>'
+                : '<span class="pm-logo-name">MiNegocio</span>') +
+            '</div>' +
+            '<ul class="pm-nav-links"><li>Inicio</li><li>Servicios</li><li>Contacto</li></ul>' +
+          '</div>' +
+
+          /* Hero */
+          '<div class="pm-hero">' +
+            '<div class="pm-hero-inner">' +
+              '<span class="pm-hero-badge">✨ Nuevo Sitio</span>' +
+              '<h2 class="pm-h1">Tu Negocio,<br/><em>Ahora Online</em></h2>' +
+              '<p class="pm-sub">Presencia digital profesional. Encuéntranos en Google y Maps.</p>' +
+              (h("w-content")
+                ? '<ul class="pm-bens">' +
+                    '<li><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>📍 Ubicación en Google Maps</li>' +
+                    '<li><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>📈 Medición de visitas</li>' +
+                    '<li><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>🎯 Botón directo a WhatsApp</li>' +
+                  '</ul>'
+                : '') +
+              '<div class="pm-cta-row">' +
+                '<span class="pm-cta-btn">📞 Contactar</span>' +
+                '<span class="pm-cta-btn pm-cta-ghost">Servicios</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pm-hero-img">🏪</div>' +
+          '</div>' +
+
+          /* Features */
+          '<div class="pm-features">' +
+            '<div class="pm-feat"><span class="pm-feat-icon" style="background:#E0F2FE">📍</span><span class="pm-feat-t">Ubicación</span></div>' +
+            '<div class="pm-feat"><span class="pm-feat-icon" style="background:#DCFCE7">📱</span><span class="pm-feat-t">WhatsApp</span></div>' +
+            '<div class="pm-feat"><span class="pm-feat-icon" style="background:#FEF9C3">⭐</span><span class="pm-feat-t">Reseñas</span></div>' +
+          '</div>' +
+
+          /* SEO snippet */
+          (h("w-seo")
+            ? '<div class="pm-seo-wrap">' +
+                '<div class="pm-seo-h">🔍 Google Search Preview</div>' +
+                '<div class="pm-seo-card">' +
+                  '<div class="pm-seo-url">https://www.minegocio.com</div>' +
+                  '<div class="pm-seo-title">Tu Negocio — Servicio Profesional y Confianza</div>' +
+                  '<div class="pm-seo-desc">Ofrecemos servicios de alta calidad. Contáctanos hoy para recibir atención personalizada y cotizar tu proyecto sin compromiso.</div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+
+          /* Blog */
+          (h("w-blog")
+            ? '<div class="pm-blog-wrap">' +
+                '<div class="pm-section-h">📝 Novedades & Blog</div>' +
+                '<div class="pm-blog-list">' +
+                  '<div class="pm-blog-post">' +
+                    '<div class="pm-blog-thumb" style="background:linear-gradient(135deg,#60a5fa,#3b82f6)">📖</div>' +
+                    '<div class="pm-blog-meta">' +
+                      '<span class="pm-blog-cat">Marketing</span>' +
+                      '<div class="pm-blog-title">Cómo atraer clientes locales en 2026</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="pm-blog-post">' +
+                    '<div class="pm-blog-thumb" style="background:linear-gradient(135deg,#f97316,#ea580c)">💡</div>' +
+                    '<div class="pm-blog-meta">' +
+                      '<span class="pm-blog-cat">Negocios</span>' +
+                      '<div class="pm-blog-title">Claves para digitalizar tu negocio local</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+
+          '<div class="pm-wa-fab-sim">💬</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function previewCat(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    var prods = [
+      { e: "👕", n: "Camisa Premium", p: "$45.000", c: "#fce7f3" },
+      { e: "👟", n: "Zapatillas Sport", p: "$89.000", c: "#ede9fe" },
+      { e: "🎒", n: "Mochila Urbana", p: "$55.000", c: "#fef3c7" },
+      { e: "🧴", n: "Kit Cuidado Facial", p: "$68.000", c: "#dcfce7" },
+      { e: "⌚", n: "Reloj Clásico", p: "$120.000", c: "#e0f2fe" },
+      { e: "🕶️", n: "Lentes de Sol", p: "$75.000", c: "#fce7f3" },
+    ];
+    var count = h("c-load") ? 6 : 4;
+
+    return (
+      '<div class="browser-mockup">' +
+        '<div class="browser-header">' +
+          '<div class="browser-buttons">' +
+            '<span class="browser-dot red"></span>' +
+            '<span class="browser-dot yellow"></span>' +
+            '<span class="browser-dot green"></span>' +
+          '</div>' +
+          '<div class="browser-address">🌐 <span>mi-catalogo-digital.com</span></div>' +
+        '</div>' +
+        '<div class="pm pm-cat">' +
+          /* Header tienda */
+          '<div class="pm-store-header">' +
+            (h("c-logo")
+              ? '<span class="pm-store-brand">🛍️ Tu<em>Tienda</em></span>'
+              : '<span class="pm-store-brand">🛒 Mi Tienda</span>') +
+            '<div class="pm-store-right">' +
+              '<span class="pm-search-bar">🔍 Buscar...</span>' +
+              '<span class="pm-cart-badge">🛒 <span class="pm-cart-n">3</span></span>' +
+            '</div>' +
+          '</div>' +
+
+          /* Categorías */
+          '<div class="pm-cats-bar">' +
+            '<span class="pm-cat-pill on">Todos</span>' +
+            '<span class="pm-cat-pill">Moda</span>' +
+            '<span class="pm-cat-pill">Accesorios</span>' +
+          '</div>' +
+
+          /* Google SEO */
+          (h("c-seo")
+            ? '<div class="pm-seo-wrap">' +
+                '<div class="pm-seo-h">🔍 Google Search Preview</div>' +
+                '<div class="pm-seo-card">' +
+                  '<div class="pm-seo-url">https://www.mitienda.com/catalogo</div>' +
+                  '<div class="pm-seo-title">Mi Tienda — Catálogo de Productos y Ofertas</div>' +
+                  '<div class="pm-seo-desc">Encuentra los mejores productos y precios en nuestra tienda online. Envíos nacionales directos y compra 100% segura.</div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+
+          /* Grid productos */
+          '<div class="pm-prod-grid">' +
+            prods.slice(0, count).map(function (p) {
+              return (
+                '<div class="pm-prod-card">' +
+                  '<div class="pm-prod-img" style="background:' + p.c + '">' + p.e + '</div>' +
+                  '<div class="pm-prod-info">' +
+                    '<div class="pm-prod-name">' + p.n + '</div>' +
+                    '<div class="pm-prod-price">' + p.p + '</div>' +
+                  '</div>' +
+                  '<button class="pm-prod-btn">+ Agregar</button>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>' +
+
+          /* Galería */
+          (h("c-photos")
+            ? '<div class="pm-gallery">' +
+                '<div class="pm-gallery-track">' +
+                  '<div class="pm-gallery-item" style="background:#fce7f3">👗</div>' +
+                  '<div class="pm-gallery-item" style="background:#ede9fe">👔</div>' +
+                  '<div class="pm-gallery-item" style="background:#fef3c7">👜</div>' +
+                  '<div class="pm-gallery-item" style="background:#dcfce7">🧥</div>' +
+                  '<div class="pm-gallery-item" style="background:#e0f2fe">🧢</div>' +
+                  '<div class="pm-gallery-item" style="background:#fce7f3">👠</div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+
+          '<div class="pm-wa-fab-sim">💬</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function previewSys(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    return (
+      '<div class="pm pm-sys">' +
+        '<div class="pm-sys-layout">' +
+          /* Sidebar */
+          '<aside class="pm-sidebar">' +
+            '<div class="pm-sidebar-brand">⚙️ AURA POS</div>' +
+            '<nav class="pm-sidebar-nav">' +
+              '<div class="pm-sn pm-sn-act">📊<span>Dashboard</span></div>' +
+              '<div class="pm-sn">📦<span>Stock</span></div>' +
+              '<div class="pm-sn">👥<span>Clientes</span></div>' +
+            '</nav>' +
+          '</aside>' +
+
+          /* Main content */
+          '<main class="pm-sys-main">' +
+            (h("s-migrate") ? '<div class="pm-sys-banner pm-banner-green" style="background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0">✅ Datos de Excel Importados</div>' : "") +
+            (h("s-train") ? '<div class="pm-sys-banner pm-banner-purple" style="background:#F3E8FF;color:#5B21B6;border:1px solid #E9D5FF">🎓 Capacitación de Personal Activa</div>' : "") +
+
+            /* KPIs */
+            '<div class="pm-kpis">' +
+              '<div class="pm-kpi"><span class="pm-kpi-icon">💰</span><div class="pm-kpi-val">$12.5M</div><div class="pm-kpi-lbl">Ventas</div><span class="pm-kpi-chg">+12%</span></div>' +
+              '<div class="pm-kpi"><span class="pm-kpi-icon">📦</span><div class="pm-kpi-val">234</div><div class="pm-kpi-lbl">Stock</div><span class="pm-kpi-chg">+8</span></div>' +
+              '<div class="pm-kpi"><span class="pm-kpi-icon">👥</span><div class="pm-kpi-val">48</div><div class="pm-kpi-lbl">Clientes</div><span class="pm-kpi-chg">+3</span></div>' +
+            '</div>' +
+
+            /* Tabla */
+            '<div class="pm-table">' +
+              '<table>' +
+                '<thead><tr><th>Producto</th><th>Stock</th><th>Nivel</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td>Arroz x50kg</td><td>120</td><td><div class="pm-stock-bar"><div class="pm-stock-fill" style="width:80%;background:#10B981"></div></div></td></tr>' +
+                  '<tr><td>Aceite 3L</td><td>45</td><td><div class="pm-stock-bar"><div class="pm-stock-fill" style="width:40%;background:#F59E0B"></div></div></td></tr>' +
+                  '<tr><td>Panela x12</td><td>12</td><td><div class="pm-stock-bar"><div class="pm-stock-fill" style="width:15%;background:#EF4444"></div></div></td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+
+            /* Gráfico */
+            (h("s-reports")
+              ? '<div class="pm-chart-row">' +
+                  '<div class="pm-chart-col"><div class="pm-chart-bar" style="height:60%"></div><div class="pm-chart-day">L</div></div>' +
+                  '<div class="pm-chart-col"><div class="pm-chart-bar pm-chart-hi" style="height:85%"></div><div class="pm-chart-day">M</div></div>' +
+                  '<div class="pm-chart-col"><div class="pm-chart-bar" style="height:45%"></div><div class="pm-chart-day">M</div></div>' +
+                  '<div class="pm-chart-col"><div class="pm-chart-bar pm-chart-acc" style="height:95%"></div><div class="pm-chart-day">J</div></div>' +
+                  '<div class="pm-chart-col"><div class="pm-chart-bar" style="height:70%"></div><div class="pm-chart-day">V</div></div>' +
+                '</div>'
+              : '') +
+
+            /* Facturas */
+            (h("s-invoice")
+              ? '<div class="pm-inv-list">' +
+                  '<div class="pm-inv-row"><span class="pm-inv-id">#1025</span><span class="pm-inv-name">Carlos Ruiz</span><span class="pm-inv-status ok">Puntual</span></div>' +
+                  '<div class="pm-inv-row"><span class="pm-inv-id">#1026</span><span class="pm-inv-name">María López</span><span class="pm-inv-status ok">Puntual</span></div>' +
+                  '<div class="pm-inv-row"><span class="pm-inv-id">#1027</span><span class="pm-inv-name">Pedro R.</span><span class="pm-inv-status pen">Atrasado</span></div>' +
+                '</div>'
+              : '') +
+          '</main>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function previewApp(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    return (
+      '<div class="pm pm-app">' +
+        (h("a-store")
+          ? '<div class="pm-store-badges">' +
+              '<div class="pm-store-badge"><span class="pm-store-i">▶️</span><div><div class="pm-store-label">Consíguelo en</div><div class="pm-store-name">Google Play</div></div></div>' +
+              '<div class="pm-store-badge"><span class="pm-store-i">🍎</span><div><div class="pm-store-label">Consíguelo en</div><div class="pm-store-name">App Store</div></div></div>' +
+            '</div>'
+          : '') +
+
+        '<div class="pm-app-row">' +
+          /* Teléfono */
+          '<div class="phone-mockup">' +
+            '<div class="phone-island"></div>' +
+            '<div class="phone-screen">' +
+              '<div class="phone-status-bar"><span>9:41</span><span>📶 🔋</span></div>' +
+              '<div class="pm-app-hdr">' +
+                '<div class="pm-app-logo">' +
+                  (h("a-design")
+                    ? '<div class="pm-app-icon-custom" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">M</div>'
+                    : '<div class="pm-app-icon-custom" style="background:#E2E8F0;color:#0F172A">🛒</div>') +
+                  '<span class="pm-app-name">MiApp</span>' +
+                '</div>' +
+                '<span>🔔</span>' +
+              '</div>' +
+
+              '<div class="pm-promo-banner">' +
+                '<div class="pm-promo-text"><strong>Ofertas Locales</strong><span>20% de descuento hoy</span></div>' +
+                '<span style="font-size:1.2rem">🎁</span>' +
+              '</div>' +
+
+              '<div class="pm-app-cats">' +
+                '<span class="pm-app-cat on">Inicio</span>' +
+                '<span class="pm-app-cat">Ofertas</span>' +
+              '</div>' +
+
+              '<div class="pm-app-grid">' +
+                '<div class="pm-app-item"><div class="pm-app-img" style="background:#E0F2FE">📱</div><div class="pm-app-iname">Celular</div><div class="pm-app-iprice">$450K</div></div>' +
+                '<div class="pm-app-item"><div class="pm-app-img" style="background:#EDE9FE">🎧</div><div class="pm-app-iname">Audífonos</div><div class="pm-app-iprice">$89K</div></div>' +
+              '</div>' +
+
+              '<div class="pm-bottom-nav">' +
+                '<div class="pm-bnav-item act"><span>🏠</span><span>Inicio</span></div>' +
+                '<div class="pm-bnav-item"><span>🔍</span><span>Buscar</span></div>' +
+                '<div class="pm-bnav-item"><span>🛒</span><span>Carrito</span></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          /* Panel Admin */
+          (h("a-panel")
+            ? '<div class="pm-admin-panel">' +
+                '<div class="pm-adm-title">🖥️ Panel Admin</div>' +
+                '<div class="pm-adm-kpis">' +
+                  '<div class="pm-adm-kpi"><div class="pm-adm-kpi-val">24</div><div class="pm-adm-kpi-lbl">Pedidos</div></div>' +
+                  '<div class="pm-adm-kpi"><div class="pm-adm-kpi-val">12</div><div class="pm-adm-kpi-lbl">Registro</div></div>' +
+                '</div>' +
+                '<div style="font-size:0.55rem;font-weight:700;margin-bottom:0.25rem;color:#4A5568">Último Pedido</div>' +
+                '<div class="pm-inv-row" style="padding:0.2rem 0;font-size:0.55rem;"><span style="font-weight:700">#1042</span><span>Juan M.</span><span style="color:#10B981">Listo</span></div>' +
+              '</div>'
+            : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function previewSoc(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    var postCount = h("so-extra") ? 6 : 3;
+    var postEmojis = ["🎨", "💡", "📢", "🚀", "🏆", "✨"];
+    var postColors = [
+      "linear-gradient(135deg,#f472b6,#ec4899)",
+      "linear-gradient(135deg,#60a5fa,#3b82f6)",
+      "linear-gradient(135deg,#34d399,#059669)",
+      "linear-gradient(135deg,#f97316,#ea580c)",
+      "linear-gradient(135deg,#a78bfa,#7c3aed)",
+      "linear-gradient(135deg,#facc15,#ca8a04)",
+    ];
+
+    return (
+      '<div class="pm pm-soc">' +
+        /* Header */
+        '<div class="pm-soc-hdr">' +
+          '<div class="pm-soc-profile">' +
+            '<div class="pm-soc-avatar"><div class="pm-soc-avatar-inner">A</div></div>' +
+            '<div class="pm-soc-info">' +
+              '<span class="pm-soc-brand">MiNegocio</span>' +
+              '<span class="pm-soc-period">Junio 2026</span>' +
+            '</div>' +
+          '</div>' +
+          '<span>•••</span>' +
+        '</div>' +
+
+        /* Stats */
+        '<div class="pm-platforms">' +
+          '<div class="pm-platform" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#f56040)">' +
+            '<div class="pm-plat-icon">📸</div>' +
+            '<div class="pm-plat-num">+234</div>' +
+            '<div class="pm-plat-lbl">Seguidores</div>' +
+          '</div>' +
+          '<div class="pm-platform" style="background:linear-gradient(135deg,#1877F2,#0a58ca)">' +
+            '<div class="pm-plat-icon">👍</div>' +
+            '<div class="pm-plat-num">+89</div>' +
+            '<div class="pm-plat-lbl">Me gusta</div>' +
+          '</div>' +
+          '<div class="pm-platform" style="background:linear-gradient(135deg,#000000,#333333)">' +
+            '<div class="pm-plat-icon">🎵</div>' +
+            '<div class="pm-plat-num">+1.2K</div>' +
+            '<div class="pm-plat-lbl">Vistas</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* Reels */
+        (h("so-video")
+          ? '<div class="pm-section-h">🎬 Reels Destacados</div>' +
+            '<div class="pm-reels-row">' +
+              '<div class="pm-reel-card"><span class="pm-reel-thumb">🎥</span><span class="pm-reel-views">1.2K</span></div>' +
+              '<div class="pm-reel-card"><span class="pm-reel-thumb">🎥</span><span class="pm-reel-views">890</span></div>' +
+              '<div class="pm-reel-card"><span class="pm-reel-thumb">🎥</span><span class="pm-reel-views">2.1K</span></div>' +
+            '</div>'
+          : '') +
+
+        /* Posts */
+        '<div class="pm-section-h">Contenido Publicado</div>' +
+        '<div class="pm-posts-grid">' +
+          postEmojis.slice(0, postCount).map(function (e, i) {
+            return '<div class="pm-post-card" style="background:' + postColors[i] + ';color:white">' + e + '</div>';
+          }).join("") +
+        '</div>' +
+
+        /* Ads */
+        (h("so-ads")
+          ? '<div class="pm-section-h">📢 Campañas Publicitarias</div>' +
+            '<div class="pm-ads-list">' +
+              '<div class="pm-ad-card">' +
+                '<div class="pm-ad-hdr"><div class="pm-ad-logo" style="background:#1877F2">f</div><span class="pm-ad-name">Facebook Ads</span><span class="pm-ad-tag">Activo</span></div>' +
+                '<div class="pm-ad-metrics"><div class="pm-ad-m"><div class="pm-ad-mv">12K</div><div class="pm-ad-ml">Impresiones</div></div><div class="pm-ad-m"><div class="pm-ad-mv">345</div><div class="pm-ad-ml">Clics</div></div><div class="pm-ad-m"><div class="pm-ad-mv">2.8%</div><div class="pm-ad-ml">CTR</div></div></div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+
+        '<div class="pm-growth"><span>📈</span> Alcance aumentado +45%</div>' +
+      '</div>'
+    );
+  }
+
+  /* ─── Dispatcher & Renderers ───────────────── */
+
+  function previewHTML(id, ids) {
+    if (id === "web") return previewWeb(ids);
+    if (id === "catalog") return previewCat(ids);
+    if (id === "system") return previewSys(ids);
+    if (id === "app") return previewApp(ids);
+    if (id === "social") return previewSoc(ids);
+    return "";
+  }
+
+  function updatePreview() {
+    var inner = document.getElementById("q-prev-inner");
+    if (!inner) return;
+    if (!plan) {
+      inner.innerHTML = '<div class="pm-empty"><span class="pm-empty-icon">🎨</span><strong>Tu preview aquí</strong><p>Selecciona un plan en el paso 1 para ver cómo podría verse tu proyecto.</p></div>';
+      return;
+    }
+    inner.style.opacity = "0";
+    inner.style.transform = "translateY(8px)";
+    setTimeout(function () {
+      inner.innerHTML = previewHTML(plan, extraIds);
+      inner.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+      inner.style.opacity = "1";
+      inner.style.transform = "translateY(0)";
+    }, 200);
+  }
+
+  function draw() {
+    if (step === 1) draw1();
+    else if (step === 2) draw2();
+    else if (step === 3) draw3();
+    var qLeft = document.querySelector(".q-left");
+    if (qLeft) qLeft.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function draw1() {
+    app.innerHTML =
+      stepBar(1) +
+      '<p class="q-p">Paso 1 de 3 — <strong>¿Qué necesitas?</strong></p>' +
+      '<div class="q-grid">' +
+        plans.map(function (p) {
+          return (
+            '<div class="q-card' + (plan === p.id ? " on" : "") + '" data-a="pick-plan" data-id="' + p.id + '">' +
+              '<div class="q-card-header">' +
+                '<div class="q-card-icon-wrap">' + p.icon + '</div>' +
+                '<div class="q-card-title-area">' +
+                  '<h3>' + p.title + '</h3>' +
+                  (p.id === "web" ? '<span class="badge badge-primary" style="font-size:0.6rem;padding:0.15rem 0.45rem;margin-top:0.25rem;display:inline-block">Más Popular</span>' : '') +
+                  (p.id === "catalog" ? '<span class="badge badge-accent" style="font-size:0.6rem;padding:0.15rem 0.45rem;margin-top:0.25rem;display:inline-block">Recomendado</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<p class="q-card-desc">' + p.shortDesc + '</p>' +
+              '<ul class="q-card-inc">' +
+                p.includes.slice(0, 4).map(function (inc) {
+                  return '<li><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>' + inc + '</span></li>';
+                }).join("") +
+              '</ul>' +
+              '<div class="q-card-footer">' +
+                '<span class="q-card-for">🎯 ' + p.idealFor + '</span>' +
+                (plan === p.id ? '<span class="q-card-check"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Seleccionado</span>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("") +
+      '</div>' +
+      '<div class="q-step-footer">' +
+        '<button class="q-btn q-pri" data-a="go-2"' + (plan ? "" : " disabled") + '>Siguiente Paso →</button>' +
+      '</div>';
+  }
+
+  function draw2() {
+    var p = plans.find(function (x) { return x.id === plan; });
+    if (!p) return;
+    app.innerHTML =
+      stepBar(2) +
+      '<p class="q-p">Paso 2 de 3 — Personaliza tu <strong>' + p.icon + ' ' + p.title + '</strong></p>' +
+      '<div class="q-extras-intro">' +
+        '<div class="q-extras-intro-icon">' + p.icon + '</div>' +
+        '<div>' +
+          '<strong>Personalización del proyecto</strong>' +
+          '<p>Elige los adicionales para adecuar el proyecto a tus necesidades. El precio final se desglosa en el siguiente paso.</p>' +
+        '</div>' +
+      '</div>' +
+      (p.extras && p.extras.length
+        ? '<div class="q-extras">' +
+            p.extras.map(function (e) {
+              var checked = extraIds.indexOf(e.id) >= 0;
+              return (
+                '<label class="q-ex' + (checked ? " on" : "") + '">' +
+                  '<input type="checkbox" class="q-cb" value="' + e.id + '"' + (checked ? " checked" : "") + " />" +
+                  '<div class="q-ex-body">' +
+                    '<strong>' + e.label + '</strong>' +
+                  '</div>' +
+                  '<span class="q-ex-price">+' + fmt(e.price) + '</span>' +
+                '</label>'
+              );
+            }).join("") +
+          '</div>'
+        : '<p class="q-no-extras">Este plan no tiene opciones adicionales.</p>') +
+      '<div class="q-step-footer">' +
+        '<button class="q-btn q-ghost" data-a="back-1">← Atrás</button>' +
+        '<button class="q-btn q-pri" data-a="go-3">Ver Cotización →</button>' +
+      '</div>';
+  }
+
+  function draw3() {
+    var p = plans.find(function (x) { return x.id === plan; });
+    if (!p) return;
+    var ex = p.extras || [];
+    var base = p.basePrice;
+    var extraTotal = extraIds.reduce(function (s, id) {
+      var e = ex.find(function (x) { return x.id === id; });
+      return s + (e ? e.price : 0);
+    }, 0);
+    var total = base + extraTotal;
+
+    app.innerHTML =
+      stepBar(3) +
+      '<p class="q-p">Paso 3 de 3 — <strong>Tu Presupuesto Estimado</strong></p>' +
+
+      /* Resumen */
+      '<div class="q-summary">' +
+        '<div class="q-sum-title">Resumen del Proyecto</div>' +
+        '<div class="q-sum-row"><span>💻 ' + p.title + ' (Plan Base)</span><strong>' + fmt(base) + '</strong></div>' +
+        (extraIds.length
+          ? extraIds.map(function (id) {
+              var e = ex.find(function (x) { return x.id === id; });
+              return e
+                ? '<div class="q-sum-row q-sum-extra"><span>➕ ' + e.label + '</span><strong>' + fmt(e.price) + '</strong></div>'
+                : "";
+            }).join("")
+          : '<div class="q-sum-row q-sum-empty"><span>Sin extras seleccionados</span><span>—</span></div>') +
+        '<div class="q-sum-total"><span>Total Estimado</span><span>' + fmt(total) + '</span></div>' +
+        '<div class="q-sum-note">💡 Nota: Los valores son estimados para referencia. El precio final y plazos se acuerdan en reunión personalizada sin compromiso.</div>' +
+      '</div>' +
+
+      /* Sellos de confianza */
+      '<div class="q-trust">' +
+        '<div class="q-trust-item"><span>🔒</span><strong>Seguridad</strong><span>50% inicio / 50% entrega</span></div>' +
+        '<div class="q-trust-item"><span>⚡</span><strong>Rapidez</strong><span>Propuesta formal en 24h</span></div>' +
+        '<div class="q-trust-item"><span>🛠️</span><strong>Soporte</strong><span>Garantía de soporte</span></div>' +
+      '</div>' +
+
+      /* Formulario */
+      '<div class="q-form">' +
+        '<div class="q-form-title">Completa tus datos para enviarte la propuesta</div>' +
+        '<div class="q-fields">' +
+          '<input type="text" id="qName" placeholder="Nombre completo" class="q-inp" />' +
+          '<input type="tel" id="qTel" placeholder="Número de WhatsApp" class="q-inp" />' +
+          '<textarea id="qMsg" rows="2" placeholder="Comentarios adicionales sobre tu idea (opcional)" class="q-inp"></textarea>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="q-step-footer">' +
+        '<button class="q-btn q-ghost" data-a="back-2">← Atrás</button>' +
+        '<button class="q-btn q-wa" data-a="send">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.977h.004c4.368 0 7.928-3.559 7.93-7.929a7.9 7.9 0 0 0-2.327-5.618zm-5.61 11.903a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.69-4.982c-.193-.097-1.14-.563-1.312-.627-.172-.064-.297-.097-.422.091-.125.189-.482.627-.59.75-.109.123-.217.137-.41.041-.194-.096-.818-.302-1.558-.962-.576-.514-.964-1.15-1.077-1.343-.113-.193-.012-.298.084-.394.088-.088.194-.226.29-.339.098-.113.13-.189.195-.316.065-.126.033-.238-.016-.336-.049-.098-.422-1.018-.578-1.392-.153-.367-.321-.317-.44-.323-.112-.006-.24-.008-.368-.008-.128 0-.337.048-.514.24-.176.192-.672.656-.672 1.6 0 .943.687 1.854.782 1.983.096.13 1.353 2.067 3.279 2.898.459.198.818.317 1.098.406.462.146.88.125 1.213.075.371-.056 1.14-.467 1.3-.918.16-.45.16-.837.112-.919-.048-.08-.178-.127-.371-.224z"/></svg>' +
+          '<span>Enviar por WhatsApp</span>' +
+        '</button>' +
+      '</div>';
+  }
+
+  function stepBar(current) {
+    function dot(n) {
+      var cls = n < current ? "done" : n === current ? "on" : "";
+      var label = n < current ? "✓" : n;
+      return '<div class="q-dot ' + cls + '">' + label + '</div>';
+    }
+    function line(n) {
+      return '<div class="q-ln' + (n < current ? " on" : "") + '"></div>';
+    }
+    return (
+      '<div class="q-bar">' +
+        dot(1) + line(1) + dot(2) + line(2) + dot(3) +
+      '</div>'
+    );
+  }
+
+  function sendQuote() {
+    var name = document.getElementById("qName") ? document.getElementById("qName").value.trim() : "";
+    var tel = document.getElementById("qTel") ? document.getElementById("qTel").value.trim() : "";
+    if (!name || !tel) {
+      alert("Por favor, completa tu nombre y WhatsApp para enviar la propuesta.");
+      return;
+    }
+    var p = plans.find(function (x) { return x.id === plan; });
+    if (!p) return;
+    var ex = p.extras || [];
+    var base = p.basePrice;
+    var extraTotal = extraIds.reduce(function (s, id) {
+      var e = ex.find(function (x) { return x.id === id; });
+      return s + (e ? e.price : 0);
+    }, 0);
+    var total = base + extraTotal;
+    var nl = "%0A";
+    var msg = "Hola%2C+quiero+cotizar+un+proyecto+con+AURA:" + nl + nl;
+    msg += "📌 Plan: " + p.title + " (" + fmt(base) + ")" + nl;
+    extraIds.forEach(function (id) {
+      var e = ex.find(function (x) { return x.id === id; });
+      if (e) msg += "   ➕ " + e.label + " (" + fmt(e.price) + ")" + nl;
+    });
+    msg += nl + "💰 Total estimado: " + fmt(total) + nl + nl;
+    msg += "👤 Nombre: " + name + nl + "📱 WhatsApp: " + tel;
+    var extra = document.getElementById("qMsg") ? document.getElementById("qMsg").value.trim() : "";
+    if (extra) msg += nl + "📝 Comentarios: " + extra;
+    window.open("https://wa.me/" + waNum + "?text=" + msg, "_blank");
+  }
+
+  /* ─── Boot ─────────────────────────────────── */
+  draw();
+  updatePreview();
+})();
+</script>

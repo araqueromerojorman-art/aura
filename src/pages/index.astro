@@ -1,0 +1,444 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+const s = SITE.plans;
+---
+
+<BaseLayout>
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="hero-badge">✨ Tecnología a tu alcance</span>
+      <h1 class="hero-title">
+        {SITE.brand.tagline}
+      </h1>
+      <p class="hero-desc">{SITE.brand.description}</p>
+      <div class="hero-actions">
+        <a href="/cotizador" class="btn btn-primary" style="font-size:1rem;padding:0.9rem 2rem">🚀 Cotiza tu proyecto</a>
+        <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-outline-white" target="_blank">
+          💬 WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="container stats-row">
+        {SITE.stats.map((stat) => (
+          <div class="stat">
+            <strong>{stat.value}</strong>
+            {stat.label}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Servicios ── -->
+  <section class="section" id="servicios">
+    <div class="container">
+      <h2 class="section-title">Lo que hacemos</h2>
+      <p class="section-subtitle">Soluciones digitales diseñadas para negocios que quieren crecer sin complicaciones.</p>
+      <div class="services-grid">
+        {s.map((svc) => {
+          return (
+            <a href={`/cotizador`} class="card service-card">
+              <div class="service-icon-wrap">{svc.icon}</div>
+              <h3>{svc.title}</h3>
+              <p>{svc.shortDesc}</p>
+              <span class="service-link">🎯 {svc.idealFor}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Proceso ── -->
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">¿Cómo funciona?</h2>
+      <p class="section-subtitle">Un proceso simple y transparente, sin vueltas ni sorpresas.</p>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Cuéntanos tu idea</h3>
+          <p>Nos dices qué necesitas por WhatsApp o el cotizador. Sin compromiso.</p>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Te damos un precio</h3>
+          <p>Recibes una cotización clara en menos de 24 horas, sin letras pequeñas.</p>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Lo construimos</h3>
+          <p>Desarrollamos tu proyecto y te mantenemos al tanto en cada paso.</p>
+        </div>
+        <div class="step-arrow"></div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Lo entregamos</h3>
+          <p>Tu sitio o app funcionando. Te explicamos cómo usarlo y te damos soporte.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Testimonios ── -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+      <p class="section-subtitle">Resultados reales de negocios que confiaron en nosotros.</p>
+      <div class="testimonials-grid">
+        {SITE.testimonials.map((t) => (
+          <article class="testimonial-card card">
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text">"{t.text}"</p>
+            <div class="testimonial-author">
+              <div class="avatar" style={`background: ${t.avatarColor}`}>{t.avatarInitials}</div>
+              <div>
+                <strong>{t.name}</strong>
+                <span>{t.role}</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Preguntas frecuentes</h2>
+      <p class="section-subtitle">Todo lo que necesitas saber antes de empezar.</p>
+      <div class="faq-list">
+        {SITE.faq.map((item, i) => (
+          <details class="faq-item" id={`faq-${i}`}>
+            <summary class="faq-q">
+              <span>{item.q}</span>
+              <span class="faq-chevron">▼</span>
+            </summary>
+            <p class="faq-a">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="section cta-section">
+    <div class="container text-center">
+      <h2 class="section-title" style="color:white">¿Listo para empezar?</h2>
+      <p class="section-subtitle" style="color:rgba(255,255,255,0.8)">Cuéntanos qué necesitas y te daremos una cotización sin compromiso.</p>
+      <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-cta-wa" target="_blank">
+        💬 Hablar por WhatsApp
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ── Hero ── */
+  .hero {
+    padding: 5rem 0 0;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+  }
+  .hero-content { text-align: center; max-width: 720px; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(4px);
+  }
+  .hero-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    line-height: 1.15;
+  }
+  .hero-desc {
+    font-size: 1.15rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-outline-white {
+    background: transparent;
+    border: 2px solid rgba(255,255,255,0.7);
+    color: white;
+    font-family: "Inter", sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+  .btn-outline-white:hover {
+    background: white;
+    color: var(--primary);
+    opacity: 1;
+  }
+  .hero-stats {
+    margin-top: 4rem;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  .stat {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    text-align: center;
+  }
+  .stat strong {
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: block;
+    opacity: 1;
+    color: white;
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+
+  /* ── Services ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-card {
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .service-icon-wrap {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    transition: all 0.3s;
+  }
+  .service-card:hover .service-icon-wrap {
+    background: var(--primary);
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .service-card h3 { font-size: 1.1rem; }
+  .service-card p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  /* ── Proceso ── */
+  .steps-grid {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .step {
+    flex: 1;
+    min-width: 200px;
+    max-width: 220px;
+    text-align: center;
+  }
+  .step-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    margin: 0 auto 1rem;
+    box-shadow: var(--shadow-primary);
+  }
+  .step h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .step p { color: var(--gray); font-size: 0.85rem; line-height: 1.6; }
+  .step-arrow {
+    width: 32px;
+    height: 2px;
+    background: var(--gray-light);
+    margin-top: 24px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .step-arrow::after {
+    content: "›";
+    position: absolute;
+    right: -4px;
+    top: -11px;
+    color: var(--gray-light);
+    font-size: 1.2rem;
+  }
+
+  /* ── Testimonials ── */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .testimonial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .stars {
+    color: #FBBF24;
+    font-size: 1rem;
+    letter-spacing: 1px;
+  }
+  .testimonial-text {
+    color: var(--gray);
+    font-size: 0.95rem;
+    line-height: 1.75;
+    flex: 1;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-bg);
+  }
+  .testimonial-author strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--secondary);
+  }
+  .testimonial-author span {
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+
+  /* ── FAQ ── */
+  .faq-list {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .faq-item {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .faq-item[open] {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+  .faq-q {
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--secondary);
+    list-style: none;
+    user-select: none;
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-chevron {
+    font-size: 0.75rem;
+    color: var(--gray);
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+  .faq-a {
+    padding: 0 1.25rem 1.1rem;
+    color: var(--gray);
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  /* ── CTA section ── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--secondary) 0%, #1e293b 100%);
+  }
+  .btn-cta-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2.5rem;
+    border-radius: var(--radius);
+    background: #25D366;
+    color: white;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    transition: all 0.25s;
+    border: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .btn-cta-wa:hover {
+    background: #1DA851;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+    opacity: 1;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .hero { padding: 3rem 0 0; }
+    .hero-title { font-size: 1.9rem; }
+    .stats-row { gap: 1.5rem; }
+    .step-arrow { display: none; }
+  }
+</style>

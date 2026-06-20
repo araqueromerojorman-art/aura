@@ -1,0 +1,80 @@
+---
+import { SITE } from "../config/site";
+---
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <h3>{SITE.brand.name}</h3>
+      <p class="footer-desc">{SITE.brand.tagline}</p>
+    </div>
+    <div>
+      <h4>Contacto</h4>
+      <p>{SITE.contact.phone}</p>
+      <p>{SITE.contact.email}</p>
+      <p>{SITE.contact.address}</p>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <div class="social-links">
+        <a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram</a>
+        <a href={SITE.social.tiktok} target="_blank" rel="noopener">TikTok</a>
+        <a href={SITE.social.facebook} target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; {new Date().getFullYear()} {SITE.brand.name}. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--dark);
+    color: white;
+    padding: 3rem 0 1.5rem;
+    margin-top: 4rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .footer h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .footer h4 {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+  }
+  .footer p {
+    color: #94A3B8;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+  .footer-desc {
+    margin-top: 0.5rem;
+  }
+  .social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .social-links a {
+    color: #94A3B8;
+  }
+  .social-links a:hover {
+    color: white;
+  }
+  .footer-bottom {
+    border-top: 1px solid #1E293B;
+    padding-top: 1.5rem;
+    text-align: center;
+  }
+  .footer-bottom p {
+    font-size: 0.85rem;
+  }
+</style>

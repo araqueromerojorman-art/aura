@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  const published = posts.filter((p) => !p.data.draft);
+  return published.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+---
+
+<BaseLayout title={d.title}>
+  <section class="section">
+    <div class="container" style="max-width:720px">
+      <a href="/blog" class="back-link">← Volver al blog</a>
+      <article>
+        <h1 class="section-title" style="text-align:left;margin-top:1rem">{d.title}</h1>
+        <div class="post-meta">
+          <span>{new Date(d.pubDate).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })}</span>
+          {d.author && <span>por {d.author}</span>}
+        </div>
+        {d.image && <img src={d.image} alt={d.title} class="post-img" />}
+        <div class="post-content">
+          <Content />
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-link {
+    color: var(--gray);
+    font-size: 0.9rem;
+  }
+  .post-meta {
+    display: flex;
+    gap: 1.5rem;
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .post-img {
+    width: 100%;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+  }
+  .post-content {
+    line-height: 1.8;
+    font-size: 1.05rem;
+    color: var(--secondary);
+  }
+  .post-content p {
+    margin-bottom: 1rem;
+  }
+  .post-content h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
+  .post-content h3 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
+  .post-content ul, .post-content ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+  .post-content li { margin-bottom: 0.35rem; }
+  .post-content img { width: 100%; border-radius: var(--radius); margin: 1rem 0; }
+</style>

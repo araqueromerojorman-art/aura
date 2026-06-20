@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://aura-template.vercel.app",
+  site: "https://aura.netlify.app",
 });

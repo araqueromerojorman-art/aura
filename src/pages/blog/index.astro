@@ -1,0 +1,120 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("blog");
+const published = posts.filter((p) => !p.data.draft).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="Blog">
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Blog</h1>
+      <p class="section-subtitle">Consejos y guías para llevar tu negocio al mundo digital.</p>
+
+      {published.length > 0 ? (
+        <div class="blog-grid">
+          {published.map((post) => (
+            <a href={`/blog/${post.id}`} class="card blog-card">
+              {post.data.image && (
+                <div class="blog-card-img">
+                  <img src={post.data.image} alt={post.data.title} loading="lazy" />
+                </div>
+              )}
+              <div class="blog-card-body">
+                <span class="blog-card-date">{new Date(post.data.pubDate).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })}</span>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
+                <span class="blog-card-link">Leer artículo →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="blog-empty">
+          <div class="blog-empty-icon">📝</div>
+          <h3>Próximamente</h3>
+          <p>Estamos preparando contenido para ayudarte a hacer crecer tu negocio. Vuelve pronto.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .blog-card {
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .blog-card-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: var(--gray-bg);
+  }
+  .blog-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .blog-card:hover .blog-card-img img {
+    transform: scale(1.05);
+  }
+  .blog-card-body {
+    padding: 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .blog-card-date {
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+  .blog-card-body h3 {
+    font-size: 1.15rem;
+  }
+  .blog-card-body p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    flex: 1;
+  }
+  .blog-card-link {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .blog-empty {
+    text-align: center;
+    max-width: 480px;
+    margin: 3rem auto 0;
+    background: var(--gray-bg);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+  }
+  .blog-empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  .blog-empty h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  .blog-empty p {
+    color: var(--gray);
+    line-height: 1.7;
+    font-size: 0.9rem;
+  }
+</style>

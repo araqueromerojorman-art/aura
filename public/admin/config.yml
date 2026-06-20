@@ -1,0 +1,45 @@
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true
+
+publish_mode: editorial_workflow
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "portfolio"
+    label: "Portafolio"
+    folder: "src/content/portfolio"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    preview_path: "portafolio/{{slug}}"
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Fecha del proyecto", name: "projectDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Descripción", name: "description", widget: "text" }
+      - { label: "Cliente", name: "client", widget: "string", required: false }
+      - { label: "Imagen destacada", name: "image", widget: "image", required: false }
+      - { label: "Tecnologías", name: "technologies", widget: "list" }
+      - { label: "URL del proyecto", name: "url", widget: "string", required: false }
+      - { label: "Contenido", name: "body", widget: "markdown", required: false }
+
+  - name: "blog"
+    label: "Blog"
+    folder: "src/content/blog"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    preview_path: "blog/{{slug}}"
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Fecha", name: "pubDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Descripción corta", name: "description", widget: "text" }
+      - { label: "Autor", name: "author", widget: "string", default: "Admin" }
+      - { label: "Imagen", name: "image", widget: "image", required: false }
+      - { label: "Etiquetas", name: "tags", widget: "list", default: [], required: false }
+      - { label: "Borrador", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Contenido", name: "body", widget: "markdown" }

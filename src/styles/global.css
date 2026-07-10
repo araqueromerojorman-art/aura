@@ -10,14 +10,14 @@
 /* ─── Design tokens ──────────────────────────── */
 :root {
   /* Brand colors — overridden per-page by BaseLayout via define:vars */
-  --primary: #0891B2;
-  --primary-dark: #0E7490;
-  --primary-light: #E0F2FE;
+  --primary: #7C3AED;
+  --primary-dark: #5B21B6;
+  --primary-light: #F5F3FF;
   --secondary: #0F172A;
-  --accent: #F97316;
-  --accent-light: #FFF7ED;
+  --accent: #F59E0B;
+  --accent-light: #FFFBEB;
   --dark: #0F172A;
-  --light: #F0F9FF;
+  --light: #F5F3FF;
   --gray: #64748B;
   --gray-light: #CBD5E1;
   --gray-bg: #F8FAFC;
@@ -33,8 +33,8 @@
   --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05);
   --shadow-hover: 0 10px 25px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.06);
-  --shadow-primary: 0 4px 14px rgba(8, 145, 178, 0.3);
-  --shadow-accent: 0 4px 14px rgba(249, 115, 22, 0.3);
+  --shadow-primary: 0 4px 14px rgba(124, 58, 237, 0.3);
+  --shadow-accent: 0 4px 14px rgba(245, 158, 11, 0.3);
 
   /* Transitions */
   --transition: all 0.25s ease;

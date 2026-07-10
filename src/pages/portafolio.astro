@@ -1,10 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE } from "../config/site";
-import { getCollection } from "astro:content";
-
-const projects = await getCollection("portfolio");
-const sorted = projects.sort((a, b) => b.data.projectDate.valueOf() - a.data.projectDate.valueOf());
+const items = SITE.portfolio;
 ---
 
 <BaseLayout title="Portafolio">
@@ -13,131 +10,585 @@ const sorted = projects.sort((a, b) => b.data.projectDate.valueOf() - a.data.pro
       <h1 class="section-title">Portafolio</h1>
       <p class="section-subtitle">Proyectos que hemos construido para negocios como el tuyo.</p>
 
-      {sorted.length > 0 ? (
-        <div class="portfolio-grid">
-          {sorted.map((p) => (
-            <a href={`/portafolio/${p.id}`} class="card portfolio-card">
-              {p.data.image && (
-                <div class="portfolio-card-img">
-                  <img src={p.data.image} alt={p.data.title} loading="lazy" />
+      <div class="portfolio-grid">
+        {items.map((p, i) => (
+          <div class="card portfolio-card" style={`--project-accent: ${p.accent || 'var(--primary)'}`}>
+            <div class="portfolio-thumbnail-wrap">
+              {p.screenshots && p.screenshots.length > 0 ? (
+                <img src={p.screenshots[0].src} alt={p.title} class="portfolio-thumbnail-img" />
+              ) : (
+                <div class="portfolio-thumbnail-fallback" style={`background: linear-gradient(135deg, ${p.accent || 'var(--primary)'}11, ${p.accent || 'var(--primary)'}22)`}>
+                  <span class="fallback-emoji">{p.icon}</span>
                 </div>
               )}
-              <div class="portfolio-card-body">
-                <h3>{p.data.title}</h3>
-                <p>{p.data.description}</p>
-                <div class="portfolio-card-tech">
-                  {p.data.technologies.slice(0, 3).map((t) => (
-                    <span class="tech-tag">{t}</span>
-                  ))}
-                </div>
-                {p.data.url && (
-                  <span class="portfolio-card-link">Ver proyecto →</span>
-                )}
-              </div>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <div class="portfolio-empty">
-          <div class="portfolio-empty-icon">🚀</div>
-          <h3>Próximamente</h3>
-          <p>Estamos organizando nuestro portafolio. Mientras tanto, escríbenos por WhatsApp y te mostraremos ejemplos funcionando.</p>
-          <a href={`https://wa.me/${SITE.contact.whatsapp}`} class="btn btn-whatsapp" style="margin-top:1rem">Ver proyectos por WhatsApp</a>
-        </div>
-      )}
+            </div>
+            <div class="portfolio-type-badge">{p.typeLabel}</div>
+            <h3>{p.title}</h3>
+            <p class="portfolio-desc">{p.desc}</p>
+            {p.screenshots && p.screenshots.length > 0 ? (
+              <button class="btn btn-primary portfolio-btn" data-open-preview={i}>
+                📸 Ver preview
+              </button>
+            ) : (
+              <span class="portfolio-na">Proyecto privado</span>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   </section>
+
+  <!-- Modal -->
+  <div class="preview-modal" id="preview-modal">
+    <div class="preview-overlay" id="preview-overlay"></div>
+    <div class="preview-content" id="preview-content">
+      <button class="preview-close" id="preview-close">✕</button>
+      
+      <div class="preview-tabs" id="preview-tabs"></div>
+      
+      <!-- Contenedor del dispositivo simulado -->
+      <div class="device-container" id="device-container">
+        <!-- Barra de navegador macOS -->
+        <div class="browser-chrome">
+          <div class="browser-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <div class="browser-address">
+            <span class="browser-lock">🔒</span>
+            <span class="browser-url" id="browser-url">https://freesouth.app</span>
+          </div>
+        </div>
+
+        <!-- Teléfono Notch -->
+        <div class="phone-notch">
+          <div class="phone-speaker"></div>
+          <div class="phone-camera"></div>
+        </div>
+
+        <div class="preview-frame" id="preview-frame">
+          <img id="preview-img" src="" alt="Preview" />
+        </div>
+
+        <!-- Teléfono Home Bar -->
+        <div class="phone-home-bar"></div>
+      </div>
+      
+      <div class="preview-note" id="preview-note"></div>
+    </div>
+  </div>
 </BaseLayout>
+
+<script define:vars={{ items }} is:inline>
+(function () {
+  var modal = document.getElementById("preview-modal");
+  var overlay = document.getElementById("preview-overlay");
+  var closeBtn = document.getElementById("preview-close");
+  var tabsEl = document.getElementById("preview-tabs");
+  var frameEl = document.getElementById("preview-frame");
+  var imgEl = document.getElementById("preview-img");
+  var noteEl = document.getElementById("preview-note");
+  var deviceContainer = document.getElementById("device-container");
+  var browserUrl = document.getElementById("browser-url");
+
+  var currentIdx = 0;
+  var currentScreenshots = [];
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-open-preview]");
+    if (!btn) return;
+    var idx = parseInt(btn.dataset.openPreview, 10);
+    var project = items[idx];
+    if (!project || !project.screenshots || !project.screenshots.length) return;
+    currentScreenshots = project.screenshots;
+    currentIdx = 0;
+    openModal(project, project.screenshots, project.note || "");
+  });
+
+  function openModal(project, screenshots, note) {
+    buildTabs(screenshots);
+    showScreenshot(0);
+    
+    // Configurar tipo de dispositivo
+    deviceContainer.className = "device-container";
+    if (project.type === "app" || project.type === "linkpage") {
+      deviceContainer.classList.add("device-phone");
+    } else {
+      deviceContainer.classList.add("device-browser");
+      // Simular un dominio atractivo
+      var domain = project.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      browserUrl.textContent = "https://" + domain + ".app";
+    }
+
+    if (note) {
+      noteEl.innerHTML = note;
+      noteEl.style.display = "flex";
+    } else {
+      noteEl.style.display = "none";
+    }
+    frameEl.scrollTop = 0;
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function buildTabs(screenshots) {
+    var emojiMap = {
+      "vitrina": "🛍️", "pos": "💳", "carga masiva": "📦", "reportes": "📊",
+      "estadísticas": "📈", "catálogo whatsapp": "📱", "inventario": "📋",
+      "vista completa": "👁️", "vista": "👁️"
+    };
+    tabsEl.innerHTML = screenshots.map(function (s, i) {
+      var label = s.label.toLowerCase();
+      var emoji = emojiMap[label] || "📸";
+      return '<button class="preview-tab' + (i === 0 ? " active" : "") + '" data-tab="' + i + '">' + emoji + ' ' + s.label + '</button>';
+    }).join("") + '<span class="preview-tab-count">1 / ' + screenshots.length + '</span>';
+  }
+
+  function showScreenshot(idx) {
+    currentIdx = idx;
+    var s = currentScreenshots[idx];
+    if (!s) return;
+    imgEl.src = s.src;
+    imgEl.alt = s.label;
+    var tabs = tabsEl.querySelectorAll(".preview-tab");
+    tabs.forEach(function (t, i) {
+      t.classList.toggle("active", i === idx);
+    });
+    var counter = tabsEl.querySelector(".preview-tab-count");
+    if (counter) {
+      counter.textContent = (idx + 1) + " / " + currentScreenshots.length;
+    }
+  }
+
+  tabsEl.addEventListener("click", function (e) {
+    var tab = e.target.closest(".preview-tab");
+    if (!tab) return;
+    var idx = parseInt(tab.dataset.tab, 10);
+    showScreenshot(idx);
+    frameEl.scrollTop = 0;
+  });
+
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", closeModal);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+})();
+</script>
 
 <style>
   .portfolio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
     max-width: 1000px;
     margin: 0 auto;
   }
   .portfolio-card {
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-  }
-  .portfolio-card-img {
-    width: 100%;
-    aspect-ratio: 16/10;
+    align-items: center;
+    text-align: center;
+    gap: 0.8rem;
+    padding: 1.25rem;
+    position: relative;
+    border: 1px solid rgba(0, 0, 0, 0.03);
     overflow: hidden;
-    background: var(--gray-bg);
   }
-  .portfolio-card-img img {
+  
+  .portfolio-thumbnail-wrap {
+    width: 100%;
+    height: 130px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    background: var(--gray-bg);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+  }
+  .portfolio-thumbnail-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 55%;
+    background: linear-gradient(to bottom, transparent, var(--white));
+    pointer-events: none;
+  }
+  .portfolio-thumbnail-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s;
+    object-position: top center;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .portfolio-card:hover .portfolio-card-img img {
-    transform: scale(1.05);
+  .portfolio-card:hover .portfolio-thumbnail-img {
+    transform: scale(1.06);
   }
-  .portfolio-card-body {
-    padding: 1.25rem;
-    flex: 1;
+  .portfolio-thumbnail-fallback {
+    width: 100%;
+    height: 100%;
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .portfolio-card-body h3 {
-    font-size: 1.15rem;
+  .portfolio-card:hover .portfolio-thumbnail-fallback {
+    transform: scale(1.04);
   }
-  .portfolio-card-body p {
+  .fallback-emoji {
+    font-size: 2.75rem;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
+  }
+
+  .portfolio-type-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.8rem;
+    border-radius: 50px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .portfolio-card h3 {
+    font-size: 1.1rem;
+    margin: 0;
+    color: var(--secondary);
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+  .portfolio-desc {
     color: var(--gray);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     line-height: 1.6;
     flex: 1;
   }
-  .portfolio-card-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+  .portfolio-btn {
+    margin-top: auto;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.35rem;
+    border-radius: 10px;
   }
-  .tech-tag {
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 0.2rem 0.6rem;
-    border-radius: 50px;
-    font-size: 0.75rem;
+  .portfolio-na {
+    color: var(--gray-light);
+    font-size: 0.8rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
     font-weight: 500;
   }
-  .portfolio-card-link {
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 0.85rem;
+
+  /* ── Modal & Device frames ── */
+  .preview-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
   }
-  .portfolio-empty {
-    text-align: center;
-    max-width: 480px;
-    margin: 3rem auto 0;
-    background: var(--gray-bg);
-    border-radius: var(--radius);
-    padding: 3rem 2rem;
+  .preview-modal.open {
+    display: flex;
   }
-  .portfolio-empty-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+  .preview-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(12px) saturate(180%);
   }
-  .portfolio-empty h3 {
-    font-size: 1.2rem;
-    margin-bottom: 0.75rem;
-  }
-  .portfolio-empty p {
-    color: var(--gray);
-    line-height: 1.7;
-    font-size: 0.9rem;
+  .preview-content {
+    position: relative;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-lg);
+    width: 92%;
+    max-width: 820px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+    animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  @keyframes modalSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .preview-close {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: var(--transition-fast);
+    backdrop-filter: blur(4px);
+  }
+  .preview-close:hover {
+    background: var(--secondary);
+    color: white;
+    transform: scale(1.05);
+  }
+
+  .preview-tabs {
+    display: flex;
+    gap: 0.35rem;
+    padding: 1rem 1.25rem 0.75rem;
+    overflow-x: auto;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    scrollbar-width: none;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .preview-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .preview-tab {
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    letter-spacing: -0.01em;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .preview-tab:hover:not(.active) {
+    background: #f1f5f9;
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.1);
+  }
+  .preview-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    transform: translateY(-1px);
+  }
+  .preview-tab-count {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-weight: 500;
+    margin-left: auto;
+    padding-left: 0.75rem;
+    border-left: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  /* ── Device Container & Frames ── */
+  .device-container {
+    margin: 1.5rem auto;
+    width: 90%;
+    max-width: 720px;
+    background: #1e293b;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Browser Styles */
+  .browser-chrome {
+    display: none;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    background: #0f172a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .device-container.device-browser .browser-chrome {
+    display: flex;
+  }
+  .browser-dots {
+    display: flex;
+    gap: 6px;
+    margin-right: 1.5rem;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #f59e0b; }
+  .dot-green { background: #10b981; }
+
+  .browser-address {
+    flex: 1;
+    max-width: 320px;
+    background: #1e293b;
+    border-radius: 5px;
+    padding: 0.15rem 0.75rem;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    font-family: monospace;
+  }
+  .browser-lock {
+    font-size: 0.65rem;
+  }
+
+  /* Phone Styles */
+  .device-container.device-phone {
+    max-width: 290px;
+    border-radius: 36px;
+    border: 10px solid #1e293b;
+    position: relative;
+  }
+  .phone-notch {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 18px;
+    background: #000;
+    border-radius: 10px;
+    z-index: 10;
+  }
+  .device-container.device-phone .phone-notch {
+    display: block;
+  }
+  .phone-speaker {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 2px;
+    background: #334155;
+    border-radius: 2px;
+  }
+  .phone-camera {
+    position: absolute;
+    top: 4px;
+    right: 15px;
+    width: 6px;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 50%;
+  }
+
+  .phone-home-bar {
+    display: none;
+    height: 12px;
+    background: #1e293b;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .phone-home-bar::after {
+    content: '';
+    width: 70px;
+    height: 3px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 2px;
+  }
+  .device-container.device-phone .phone-home-bar {
+    display: flex;
+  }
+
+  /* Frame content */
+  .preview-frame {
+    flex: 1;
+    overflow-y: auto;
+    background: #0f172a;
+    display: block;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+  }
+  .device-container.device-browser .preview-frame {
+    max-height: 52vh;
+    min-height: 360px;
+  }
+  .device-container.device-phone .preview-frame {
+    height: 480px;
+    border-radius: 26px 26px 0 0;
+  }
+  .preview-frame img {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Note alert box */
+  .preview-note {
+    padding: 0.9rem 1.5rem 1.1rem;
+    background: rgba(124, 58, 237, 0.04);
+    color: var(--secondary);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    border-top: 1px solid rgba(124, 58, 237, 0.08);
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+  }
+  .preview-note::before {
+    content: '💡';
+    font-size: 1.05rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .portfolio-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+    .preview-content { width: 95%; max-height: 85vh; }
+    .device-container { margin: 1rem auto; width: 95%; }
+    .device-container.device-browser .preview-frame { max-height: 45vh; min-height: 280px; }
+  }
   @media (max-width: 480px) {
     .portfolio-grid { grid-template-columns: 1fr; }
-    .portfolio-card-body { padding: 1rem; }
-    .portfolio-empty { padding: 2rem 1.25rem; }
+    .preview-tabs { padding: 0.75rem 0.75rem 0.5rem; }
+    .preview-tab { font-size: 0.72rem; padding: 0.3rem 0.7rem; }
+    .preview-tab-count { font-size: 0.65rem; }
+    .device-container.device-phone { max-width: 250px; }
+    .device-container.device-phone .preview-frame { height: 380px; }
+    .device-container.device-browser .preview-frame { max-height: 40vh; min-height: 220px; }
+    .preview-note { font-size: 0.78rem; padding: 0.75rem 1rem; }
   }
 </style>

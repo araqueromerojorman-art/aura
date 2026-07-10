@@ -46,13 +46,6 @@ export const SITE = {
     address: "Medellín, Colombia",
   },
 
-  // ── Redes sociales ──────────────────────────
-  social: {
-    instagram: "https://instagram.com/aura",
-    tiktok: "https://tiktok.com/@aura",
-    facebook: "https://facebook.com/aura",
-  },
-
   // ── Estadísticas (hero) ──────────────────────
   // Aparecen en la barra inferior del hero del homepage.
   stats: [

@@ -14,14 +14,6 @@ import { SITE } from "../config/site";
       <p>{SITE.contact.email}</p>
       <p>{SITE.contact.address}</p>
     </div>
-    <div>
-      <h4>Síguenos</h4>
-      <div class="social-links">
-        <a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram</a>
-        <a href={SITE.social.tiktok} target="_blank" rel="noopener">TikTok</a>
-        <a href={SITE.social.facebook} target="_blank" rel="noopener">Facebook</a>
-      </div>
-    </div>
   </div>
   <div class="container footer-bottom">
     <p>&copy; {new Date().getFullYear()} {SITE.brand.name}. Todos los derechos reservados.</p>
@@ -57,17 +49,6 @@ import { SITE } from "../config/site";
   }
   .footer-desc {
     margin-top: 0.5rem;
-  }
-  .social-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .social-links a {
-    color: #94A3B8;
-  }
-  .social-links a:hover {
-    color: white;
   }
   .footer-bottom {
     border-top: 1px solid #1E293B;

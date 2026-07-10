@@ -488,7 +488,41 @@ import "../styles/cotizador.css";
     if (id === "system") return previewSys(ids);
     if (id === "app") return previewApp(ids);
     if (id === "social") return previewSoc(ids);
+    if (id === "linkpage") return previewLink(ids);
     return "";
+  }
+
+  function previewLink(ids) {
+    var h = function (id) { return ids.indexOf(id) >= 0; };
+    return (
+      '<div class="phone-mockup">' +
+        '<div class="phone-island"></div>' +
+        '<div class="phone-screen">' +
+          '<div class="phone-status-bar"><span>9:41</span><span>📶 🔋</span></div>' +
+          '<div class="pm-linkpage">' +
+            '<div class="pm-lp-avatar">👤</div>' +
+            '<div class="pm-lp-name">@tunegocio</div>' +
+            '<div class="pm-lp-desc">Emprendedor digital · Colombia</div>' +
+            (h("lp-premium")
+              ? '<div class="pm-lp-cover" style="background:linear-gradient(135deg,' + getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() + ',' + getComputedStyle(document.documentElement).getPropertyValue("--primary-dark").trim() + ')">📸 Portada</div>'
+              : '') +
+            '<div class="pm-lp-links">' +
+              '<a class="pm-lp-link" style="background:#25D366">💬 WhatsApp</a>' +
+              '<a class="pm-lp-link" style="background:#E4405F">📸 Instagram</a>' +
+              '<a class="pm-lp-link" style="background:#000000">🎵 TikTok</a>' +
+              '<a class="pm-lp-link" style="background:#1877F2">👍 Facebook</a>' +
+              (h("lp-domain") ? '<a class="pm-lp-link pm-lp-domain" style="background:var(--primary)">🌐 tunegocio.com</a>' : '') +
+              (h("lp-premium")
+                ? '<a class="pm-lp-link" style="background:#6B7280">📹 YouTube</a><a class="pm-lp-link" style="background:#DB2777">🛍️ Tienda</a>'
+                : '') +
+            '</div>' +
+            (h("lp-pro") || h("lp-premium")
+              ? '<div class="pm-lp-stats"><span>👁️ 1,234 visitas</span><span>📈 +12% esta semana</span></div>'
+              : '') +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
   function updatePreview() {

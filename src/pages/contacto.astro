@@ -22,13 +22,6 @@ import { SITE } from "../config/site";
             <h3>Ubicación</h3>
             <p>{SITE.contact.address}</p>
           </div>
-          <div class="contact-item">
-            <h3>Redes</h3>
-            <div class="contact-social">
-              <a href={SITE.social.instagram} target="_blank">Instagram</a>
-              <a href={SITE.social.tiktok} target="_blank">TikTok</a>
-            </div>
-          </div>
         </div>
         <div class="contact-cta">
           <h2>¿Tienes un proyecto en mente?</h2>
@@ -70,10 +63,6 @@ import { SITE } from "../config/site";
     color: var(--dark);
     font-weight: 500;
   }
-  .contact-social {
-    display: flex;
-    gap: 1rem;
-  }
   .contact-cta {
     background: var(--dark);
     color: white;
@@ -103,6 +92,5 @@ import { SITE } from "../config/site";
   @media (max-width: 480px) {
     .contact-cta { padding: 1.5rem; }
     .contact-cta .btn { width: 100%; min-height: 44px; justify-content: center; }
-    .contact-social { flex-direction: column; gap: 0.5rem; }
   }
 </style>

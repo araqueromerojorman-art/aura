@@ -250,6 +250,19 @@ export const SITE = {
   // type debe coincidir con un plan id (web, catalog, system, app, social, linkpage)
   portfolio: [
     {
+      title: "Dealuxe Store",
+      type: "web",
+      typeLabel: "Tienda Online",
+      desc: "Tienda online con productos, carrito de compras y pedidos por WhatsApp. Proyecto propio.",
+      accent: "#6366F1",
+      icon: "🛍️",
+      screenshots: [
+        { src: "/screenshots/dealuxe-store.png", label: "Inicio" },
+      ],
+      url: "https://dealuxe-store.vercel.app/",
+      note: "Proyecto personal — puedes verlo funcionando en vivo.",
+    },
+    {
       title: "Free South — Vitrina Online",
       type: "catalog",
       typeLabel: "Catálogo Digital",

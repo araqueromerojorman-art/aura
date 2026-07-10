@@ -32,6 +32,11 @@ const items = SITE.portfolio;
             ) : (
               <span class="portfolio-na">Proyecto privado</span>
             )}
+            {p.url && (
+              <a href={p.url} target="_blank" class="btn btn-primary" style="margin-top:auto">
+                Visitar sitio →
+              </a>
+            )}
           </div>
         ))}
       </div>

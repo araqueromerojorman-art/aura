@@ -30,19 +30,19 @@ export const SITE = {
   // Estos colores se inyectan como variables CSS en cada página.
   // Cambia primary y accent para adaptar la identidad visual al cliente.
   colors: {
-    primary: "#0891B2",
-    primaryDark: "#0E7490",
-    accent: "#F97316",
+    primary: "#7C3AED",
+    primaryDark: "#5B21B6",
+    accent: "#F59E0B",
     dark: "#0F172A",
-    light: "#F0F9FF",
+    light: "#F5F3FF",
   },
 
   // ── Contacto ────────────────────────────────
   // whatsapp: solo dígitos, con código de país (ej: 573001234567)
   contact: {
-    phone: "+57 300 000 0000",
-    whatsapp: "573000000000",
-    email: "contacto@aura.app",
+    phone: "+57 301 700 6714",
+    whatsapp: "573017006714",
+    email: "appsandres300@gmail.com",
     address: "Medellín, Colombia",
   },
 
@@ -71,7 +71,7 @@ export const SITE = {
       title: "Página Web",
       icon: "🌐",
       basePrice: 350000,
-      shortDesc: "Tu negocio en internet con información, WhatsApp y mapa.",
+      shortDesc: "Tu tarjeta de presentación digital. Google Maps, WhatsApp directo y diseño responsive.",
       includes: [
         "Información completa del negocio",
         "Botón de WhatsApp directo",
@@ -79,7 +79,7 @@ export const SITE = {
         "Enlaces a redes sociales",
         "Diseño responsive (celular + computador)",
       ],
-      idealFor: "Negocios locales que quieren empezar su presencia digital",
+      idealFor: "Negocios locales que quieren empezar su presencia digital y otros",
       extras: [
         { id: "w-logo", label: "Diseño de logo + identidad visual", price: 150000 },
         { id: "w-content", label: "Carga de contenido inicial", price: 100000 },
@@ -92,7 +92,7 @@ export const SITE = {
       title: "Catálogo Digital",
       icon: "🛍️",
       basePrice: 700000,
-      shortDesc: "Productos con fotos, categorías y pedidos por WhatsApp.",
+      shortDesc: "Tu tienda abierta 24/7. Productos con fotos, categorías y pedidos automáticos por WhatsApp.",
       includes: [
         "Catálogo de productos con fotos y precios",
         "Categorías para organizar",
@@ -100,7 +100,7 @@ export const SITE = {
         "Pedidos automáticos por WhatsApp",
         "Diseño responsive",
       ],
-      idealFor: "Tiendas de ropa, artesanías, repostería y productos físicos",
+      idealFor: "Tiendas de ropa, artesanías, repostería, ferreterías y otros",
       extras: [
         { id: "c-logo", label: "Diseño de logo", price: 150000 },
         { id: "c-load", label: "Carga de productos", price: 150000 },
@@ -113,7 +113,7 @@ export const SITE = {
       title: "Sistema de Gestión",
       icon: "⚙️",
       basePrice: 1200000,
-      shortDesc: "POS, inventario, clientes y reportes para tu negocio.",
+      shortDesc: "Controla tu negocio desde un solo lugar. POS, inventario, clientes y reportes en tiempo real.",
       includes: [
         "Punto de venta (POS)",
         "Control de inventario en tiempo real",
@@ -121,7 +121,7 @@ export const SITE = {
         "Reportes de ventas y ganancias",
         "Caja diaria",
       ],
-      idealFor: "Distribuidoras, ferreterías, minimarket y bodegas",
+      idealFor: "Distribuidoras, ferreterías, minimarket, bodegas y otros",
       extras: [
         { id: "s-train", label: "Capacitación del personal", price: 150000 },
         { id: "s-migrate", label: "Migración de datos desde Excel", price: 200000 },
@@ -134,7 +134,7 @@ export const SITE = {
       title: "Aplicación Móvil",
       icon: "📱",
       basePrice: 2000000,
-      shortDesc: "App Android + web para fidelizar tus clientes.",
+      shortDesc: "Tu propia app para fidelizar clientes. Catálogo, notificaciones push y perfil de usuario.",
       includes: [
         "App para Android (APK)",
         "Versión web incluida",
@@ -142,7 +142,7 @@ export const SITE = {
         "Notificaciones push",
         "Perfil de usuario",
       ],
-      idealFor: "Negocios con clientes recurrentes que quieren fidelizar",
+      idealFor: "Restaurantes, tiendas, gimnasios, clínicas y otros",
       extras: [
         { id: "a-store", label: "Publicación en Play Store", price: 250000 },
         { id: "a-design", label: "Diseño de icono y splash screen", price: 100000 },
@@ -154,18 +154,38 @@ export const SITE = {
       title: "Redes Sociales",
       icon: "📢",
       basePrice: 250000,
-      shortDesc: "Diseños, community management y reportes mensuales.",
+      shortDesc: "Presencia profesional en redes sin que tú hagas nada. Diseños, gestión y reportes mensuales.",
       includes: [
         "10 diseños visuales al mes",
         "Community management",
         "Atención a clientes",
         "Reporte mensual de resultados",
       ],
-      idealFor: "Dueños de negocio que no tienen tiempo para redes",
+      idealFor: "Emprendedores, profesionales, dueños de negocio y otros",
       extras: [
         { id: "so-extra", label: "+10 diseños adicionales al mes", price: 100000 },
         { id: "so-video", label: "Edición de video TikTok/Reels", price: 150000 },
         { id: "so-ads", label: "Configuración de anuncios (Meta/Google)", price: 200000 },
+      ],
+    },
+    {
+      id: "linkpage",
+      title: "LinkPage",
+      icon: "🔗",
+      basePrice: 50000,
+      shortDesc: "Tu página personal de enlaces. Ideal para TikTok, Instagram y WhatsApp en un solo lugar.",
+      includes: [
+        "Enlaces ilimitados",
+        "Diseño con logo y colores personalizados",
+        "Botón WhatsApp directo",
+        "Google Maps integrado",
+        "Diseño responsive",
+      ],
+      idealFor: "Emprendedores, creadores de contenido, tiendas pequeñas y otros",
+      extras: [
+        { id: "lp-pro", label: "Plan Pro (estadísticas de clics)", price: 50000 },
+        { id: "lp-premium", label: "Plan Premium (portada + multi-páginas + estadísticas)", price: 150000 },
+        { id: "lp-domain", label: "Dominio personalizado (.com)", price: 45000 },
       ],
     },
   ],
@@ -222,28 +242,59 @@ export const SITE = {
   ],
 
   // ── Equipo (página Nosotros) ─────────────────
-  // WHITE-LABEL: Reemplaza con el equipo real del cliente o elimina la sección.
+  // WHITE-LABEL: Reemplaza con descripciones reales del cliente.
   team: [
-    {
-      name: "Jhorman",
-      role: "Fundador & Desarrollador",
-      bio: "Especialista en apps móviles y sistemas web. Más de 5 años construyendo soluciones para pequeños negocios.",
-      avatarInitials: "JH",
-      avatarColor: "#0891B2",
-    },
-    {
-      name: "Equipo AURA",
-      role: "Diseño & Marketing",
-      bio: "Diseñadores y marketers digitales con experiencia en marcas locales que quieren presencia profesional.",
-      avatarInitials: "AU",
-      avatarColor: "#F97316",
-    },
+    { role: "Diseñador UX/UI", icon: "🎨" },
+    { role: "CTO", icon: "💻" },
+    { role: "D. Administrativo", icon: "📊" },
+    { role: "D. Marketing", icon: "📈" },
+    { role: "D. Comercial", icon: "🤝" },
+    { role: "Equipo de Soporte 24/7", icon: "🔧" },
   ],
 
   // ── Portafolio ───────────────────────────────
   // WHITE-LABEL: Reemplaza con proyectos reales del cliente.
-  // type debe coincidir con un plan id (web, catalog, system, app, social)
+  // type debe coincidir con un plan id (web, catalog, system, app, social, linkpage)
   portfolio: [
+    {
+      title: "Free South — Vitrina Online",
+      type: "catalog",
+      typeLabel: "Catálogo Digital",
+      desc: "Catálogo digital con +80 productos, pedidos por WhatsApp y conexión directa al panel administrativo.",
+      accent: "#6366F1",
+      icon: "🛍️",
+      screenshots: [
+        { src: "/screenshots/freesouth-vitrina.png", label: "Vitrina" },
+      ],
+      note: "Esta vitrina se conecta en tiempo real al panel administrativo. Productos, stock y pedidos se gestionan desde un solo lugar.",
+    },
+    {
+      title: "Free South — Panel Administrativo",
+      type: "system",
+      typeLabel: "Sistema de Gestión",
+      desc: "Panel completo con POS, inventario, carga masiva, reportes, estadísticas y catálogo WhatsApp.",
+      accent: "#0891B2",
+      icon: "⚙️",
+      screenshots: [
+        { src: "/screenshots/freesouth-pos.png", label: "POS" },
+        { src: "/screenshots/freesouth-cargamasiva.png", label: "Carga Masiva" },
+        { src: "/screenshots/freesouth-reportes.png", label: "Reportes" },
+        { src: "/screenshots/freesouth-estadisticas.png", label: "Estadísticas" },
+        { src: "/screenshots/freesouth-whatsapp.png", label: "Catálogo WhatsApp" },
+        { src: "/screenshots/freesouth-inventario.png", label: "Inventario" },
+      ],
+    },
+    {
+      title: "Free South — LinkPages",
+      type: "linkpage",
+      typeLabel: "LinkPage",
+      desc: "Mini página tipo Linktree con enlaces personalizados para TikTok y redes sociales.",
+      accent: "#8B5CF6",
+      icon: "🔗",
+      screenshots: [
+        { src: "/screenshots/freesouth-linkpages.png", label: "Vista completa" },
+      ],
+    },
     {
       title: "Tienda Online — Moda Local",
       type: "catalog",
